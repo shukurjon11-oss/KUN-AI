@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-cream font-sans text-ink antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Telegram Mini App viewport */
+@media (max-width: 640px) {
+  body {
+    background: #f2faf4;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto min-h-screen w-full max-w-[520px] bg-gradient-to-b from-mint via-cream to-canvas;
+  }
+
+  .page {
+    @apply px-5 pb-32 pt-4;
+  }
+
+  .card {
+    @apply rounded-3xl border border-white bg-white p-5 shadow-card;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[13px] font-semibold text-ink/70;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-muted/60 focus:border-green focus:ring-4 focus:ring-green/10;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold;
+  }
+
+  .tap {
+    @apply transition active:scale-[0.98];
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input[type="datetime-local"],
+input[type="time"],
+input[type="date"] {
+  min-height: 52px;
+}
+
+::selection {
+  background: #bbf7d0;
+  color: #14532d;
+}
