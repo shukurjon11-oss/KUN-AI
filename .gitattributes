@@ -1,0 +1,6 @@
+* text=auto
+
+# Docker konteynerida ishlaydigan skriptlar LF bo'lishi shart
+*.sh text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
