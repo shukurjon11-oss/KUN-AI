@@ -25,11 +25,11 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ ./backend/
 COPY --from=frontend /build/dist ./backend/static/app
 COPY scripts/ ./scripts/
-RUN chmod +x /app/scripts/railway_web.sh /app/scripts/railway_worker.sh
+RUN chmod +x /app/scripts/railway_web.sh /app/scripts/railway_worker.sh /app/scripts/railway_entry.sh
 
 WORKDIR /app/backend
 EXPOSE 8000
 
-# Worker servisi uchun start buyrug'i Railway panelida almashtiriladi:
-#   sh /app/scripts/railway_worker.sh
-CMD ["sh", "/app/scripts/railway_web.sh"]
+# Bitta image, ikkita rol: SERVICE_ROLE=worker bo'lsa bot + scheduler ishga tushadi.
+# Worker servisiga faqat shu env beriladi — boshqa Dockerfile kerak emas.
+CMD ["sh", "/app/scripts/railway_entry.sh"]

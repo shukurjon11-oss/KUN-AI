@@ -430,9 +430,13 @@ domen, CORS va ikkinchi servis kerak emas.
 
 | Servis | Vazifasi | Sozlama |
 | --- | --- | --- |
-| `web` | Django API + Mini App | Standart `Dockerfile` `CMD` (`scripts/railway_web.sh`) |
-| `worker` | Telegram bot (polling) + eslatma rejalashtiruvchisi | **Custom Start Command:** `sh /app/scripts/railway_worker.sh`, Healthcheck: bo‘sh |
+| `web` | Django API + Mini App | Standart `Dockerfile` `CMD` (`scripts/railway_entry.sh`, rol = web) |
+| `worker` | Telegram bot (polling) + eslatma rejalashtiruvchisi | **Bir xil image**, faqat `SERVICE_ROLE=worker` env beriladi |
 | `Postgres` | baza | Railway plagin, `DATABASE_URL` ni o‘zi beradi |
+
+Image ichida bitta dispatcher bor: `scripts/railway_entry.sh` `SERVICE_ROLE` ga qarab
+`railway_web.sh` yoki `railway_worker.sh` ni ishga tushiradi. Shu sababli `worker` uchun
+alohida start command yozish shart emas — faqat `SERVICE_ROLE=worker` qo‘shiladi.
 
 `web` servisiga **Volume** ulang: mount path `/app/backend/media` (ovqat rasmlari redeploy’da
 yo‘qolmasligi uchun).
@@ -451,6 +455,8 @@ REMINDER_SCHEDULER_INTERVAL=60
 AI_API_KEY=<bo‘sh bo‘lsa rasm tahlili 503 qaytaradi>
 ```
 
+`worker` servisiga qo‘shimcha ravishda **`SERVICE_ROLE=worker`** yoziladi.
+
 `DATABASE_URL` va `RAILWAY_PUBLIC_DOMAIN` Railway tomonidan avtomatik beriladi —
 `DJANGO_ALLOWED_HOSTS` ni qo‘lda yozish shart emas.
 
@@ -459,10 +465,23 @@ AI_API_KEY=<bo‘sh bo‘lsa rasm tahlili 503 qaytaradi>
 ```bash
 npm i -g @railway/cli      # yoki: winget install Railway.RailwayCLI
 railway login
-railway init               # yangi loyiha
-railway add --database postgres
-railway up                 # Docker image yig‘ilib, deploy bo‘ladi
+railway init --name kun-ai                 # yangi loyiha + papkani bog‘lash
+railway add --database postgres            # baza
+railway add --service web                  # asosiy servis
+railway service link web
+railway variable set -s web SERVICE_ROLE=web DJANGO_DEBUG=False ...
+railway volume add -m /app/backend/media   # rasm fayllari uchun
+railway domain                             # HTTPS domen (RAILWAY_PUBLIC_DOMAIN)
+railway up -s web -y                       # Docker image yig‘ilib, deploy bo‘ladi
+
+railway add --service worker               # bot + scheduler
+railway variable set -s worker SERVICE_ROLE=worker ...   # web env'i + rol
+railway up -s worker -y
 ```
+
+> `railway variable set` da `${{Postgres.DATABASE_URL}}` yozilsa, baza havolasi avtomatik
+> ulanadi. Windows Git Bash'da `/app/...` yo‘llari buzilmasligi uchun buyruq oldiga
+> `MSYS2_ARG_CONV_EXCL='*'` qo‘yiladi.
 
 Railway `Dockerfile` ni o‘zi topadi. Deploy tugagach **Settings → Networking → Generate Domain**
 orfqali HTTPS domen olinadi (`https://kun-ai-production.up.railway.app`).
